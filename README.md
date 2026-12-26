@@ -54,7 +54,6 @@ A CC is only sent when its value moves by 2 counts or more (dead band) and at mo
 ├── assets/images/icon_blemidi.pam → copy to `main/assets/images/`
 ├── sdkconfig.defaults.snippet → append to `sdkconfig.defaults`
 ├── webpage/blemidi-page.html  → the page on the WatchApps site for this app (reference copy)
-├── firmware/                  → ready-to-flash app image + sha256
 ├── LICENSE
 └── README.md
 ```
@@ -75,13 +74,17 @@ esptool.py --chip esp32s3 -p <PORT> -b 921600 write-flash 0x20000 build/StopWatc
 
 ## Ready-to-flash firmware
 
-`firmware/StopWatch-UserDemo-blemidi-20261227.bin` is a complete app image of the custom firmware (this app plus all the other custom StopWatch apps). Flash the app partition at `0x20000` — bootloader, partition table and NVS of the watch stay untouched:
+The full firmware image (one flash, all custom apps including this one) lives in its own repo:
+**[m5stopwatch-firmware](https://github.com/stefpappas/m5stopwatch-firmware)**.
 
 ```bash
-esptool.py --chip esp32s3 -p <PORT> -b 921600 write-flash 0x20000 firmware/StopWatch-UserDemo-blemidi-20261227.bin
+git clone https://github.com/stefpappas/m5stopwatch-firmware
+esptool.py --chip esp32s3 -p <PORT> -b 921600 write-flash 0x20000 m5stopwatch-firmware/firmware/StopWatch-UserDemo-full-20261227.bin
 ```
 
-`firmware/*.sha256` holds its checksum. After flashing open the launcher and pick **BLE MIDI** (the dark disc with the Bluetooth rune and pink note). Bundled third-party libraries and their licenses: see `THIRD_PARTY_NOTICES.md`.
+Flash the app partition at `0x20000` — bootloader, partition table and NVS of the watch stay untouched.
+After flashing open the launcher and pick **BLE MIDI** (the dark disc with the Bluetooth rune and pink note).
+Bundled third-party libraries and their licences: see `THIRD_PARTY_NOTICES.md` (the image is built without the AGPL-licensed `app_kkavatar`).
 
 ## Notes and limits
 
@@ -90,7 +93,7 @@ esptool.py --chip esp32s3 -p <PORT> -b 921600 write-flash 0x20000 firmware/StopW
 - With the FM-1's **AUTO CONNECT ON** (default) the FM-1 is the scanner, so it is not visible to a phone; with **AUTO CONNECT OFF** it advertises as `FM1-XXXX` instead. One link at a time.
 - The app logs `a=(x,y,z) g=(x,y,z)` every 2 s on the serial console (115200) and `adv start rc`, `connected`, `disconnected reason`, `lock x/y/rot` on state changes.
 - NimBLE's per-notify INFO log is silenced in the app (`esp_log_level_set("NimBLE", ESP_LOG_WARN)`).
-- The published firmware image is built **without** the private `app_chat` and `app_voice` apps (their default server host was a local address); every other app is included.
+- The firmware image published in [m5stopwatch-firmware](https://github.com/stefpappas/m5stopwatch-firmware) is built **without** the private `app_chat` and `app_voice` apps (their default server host was a local address); every other app is included.
 
 ## License
 
