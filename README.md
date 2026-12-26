@@ -75,10 +75,10 @@ esptool.py --chip esp32s3 -p <PORT> -b 921600 write-flash 0x20000 build/StopWatc
 
 ## Ready-to-flash firmware
 
-`firmware/StopWatch-UserDemo-blemidi-20261226.bin` is a complete app image of the custom firmware (this app plus all the other custom StopWatch apps). Flash the app partition at `0x20000` — bootloader, partition table and NVS of the watch stay untouched:
+`firmware/StopWatch-UserDemo-blemidi-20261227.bin` is a complete app image of the custom firmware (this app plus all the other custom StopWatch apps). Flash the app partition at `0x20000` — bootloader, partition table and NVS of the watch stay untouched:
 
 ```bash
-esptool.py --chip esp32s3 -p <PORT> -b 921600 write-flash 0x20000 firmware/StopWatch-UserDemo-blemidi-20261226.bin
+esptool.py --chip esp32s3 -p <PORT> -b 921600 write-flash 0x20000 firmware/StopWatch-UserDemo-blemidi-20261227.bin
 ```
 
 `firmware/*.sha256` holds its checksum. After flashing open the launcher and pick **BLE MIDI** (the dark disc with the Bluetooth rune and pink note). Bundled third-party libraries and their licenses: see `THIRD_PARTY_NOTICES.md`.
@@ -90,6 +90,7 @@ esptool.py --chip esp32s3 -p <PORT> -b 921600 write-flash 0x20000 firmware/StopW
 - With the FM-1's **AUTO CONNECT ON** (default) the FM-1 is the scanner, so it is not visible to a phone; with **AUTO CONNECT OFF** it advertises as `FM1-XXXX` instead. One link at a time.
 - The app logs `a=(x,y,z) g=(x,y,z)` every 2 s on the serial console (115200) and `adv start rc`, `connected`, `disconnected reason`, `lock x/y/rot` on state changes.
 - NimBLE's per-notify INFO log is silenced in the app (`esp_log_level_set("NimBLE", ESP_LOG_WARN)`).
+- The published firmware image is built **without** the private `app_chat` and `app_voice` apps (their default server host was a local address); every other app is included.
 
 ## License
 
